@@ -58,6 +58,7 @@ class CustomerOrderFlowTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.get("/customer/orders")
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn('class="customer-shell"', response.text)
         self.assertIn("Riwayat Pesanan", response.text)
         self.assertIn("Menunggu Driver", response.text)
         self.assertIn("Fakultas Teknik", response.text)
@@ -167,10 +168,12 @@ class CustomerOrderFlowTests(unittest.IsolatedAsyncioTestCase):
             jastip = await self.client.get("/customer/jastip/")
 
         self.assertEqual(antar_jemput.status_code, 200)
+        self.assertIn('class="customer-shell"', antar_jemput.text)
         self.assertIn(
             'window.confirm("Konfirmasi pesanan antar-jemput?")', antar_jemput.text
         )
         self.assertEqual(jastip.status_code, 200)
+        self.assertIn('class="customer-shell"', jastip.text)
         self.assertIn(
             "window.confirm('Konfirmasi pesanan jasa titip?')", jastip.text
         )
@@ -218,6 +221,7 @@ class CustomerOrderFlowTests(unittest.IsolatedAsyncioTestCase):
             confirmation = await self.client.get(response.headers["location"])
 
         self.assertEqual(confirmation.status_code, 200)
+        self.assertIn('class="customer-shell"', confirmation.text)
         self.assertIn(
             "Pesanan berhasil dikonfirmasi dan sudah tercatat.", confirmation.text
         )

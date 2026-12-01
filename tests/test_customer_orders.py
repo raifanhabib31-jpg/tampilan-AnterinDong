@@ -61,6 +61,7 @@ class CustomerOrderPageTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.get("/customer/orders")
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn('class="customer-shell"', response.text)
         self.assertIn("Riwayat Pesanan", response.text)
         self.assertIn("Menunggu Driver", response.text)
         self.assertIn("Fakultas Teknik", response.text)
@@ -80,6 +81,7 @@ class CustomerOrderPageTests(unittest.IsolatedAsyncioTestCase):
             response = await self.client.get("/customer/orders/101")
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn('class="customer-shell"', response.text)
         self.assertIn("Detail Pesanan #101", response.text)
         self.assertIn("Belum ada Driver", response.text)
         self.assertIn("Rp 10.000", response.text)

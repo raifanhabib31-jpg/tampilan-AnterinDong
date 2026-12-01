@@ -52,13 +52,53 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(settings.app_name, response.text)
+        self.assertIn('class="landing-page"', response.text)
+        self.assertIn('href="/static/css/style.css?v=landing-5"', response.text)
+        self.assertIn('src="/static/images/anterindong-logo.png"', response.text)
+        self.assertNotIn('class="landing-features"', response.text)
+        self.assertNotIn('<footer class="footer">', response.text)
+        for feature, path in (
+            ("Auth", "/auth/login"),
+            ("Customer", "/customer/"),
+            ("Driver", "/driver/"),
+            ("Chat", "/chat/"),
+            ("Admin", "/admin/"),
+        ):
+            self.assertIn(f'href="{path}">{feature}</a>', response.text)
+        self.assertIn('class="landing-login" href="/auth/login">Masuk</a>', response.text)
 
     async def test_auth_login_route_uses_shared_stylesheet(self):
         response = await self.client.get("/auth/login")
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Masuk ke AnterinDong", response.text)
-        self.assertIn('href="/static/css/style.css"', response.text)
+        self.assertIn('href="/static/css/style.css?v=auth-7"', response.text)
+        self.assertIn('src="/static/images/anterindong-logo.png"', response.text)
+
+    async def test_login_and_register_render_the_split_auth_layout(self):
+        for path, fields in (
+            ("/auth/login", ("email", "password")),
+            ("/auth/register", ("name", "email", "password")),
+        ):
+            with self.subTest(path=path):
+                response = await self.client.get(path)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertIn('<body class="auth-split-page">', response.text)
+                self.assertIn('src="/static/images/graha-sabha-pramana.png"', response.text)
+                self.assertIn('src="/static/images/anterindong-logo.png"', response.text)
+                self.assertIn('class="auth-visual"', response.text)
+                for field in fields:
+                    self.assertIn(f'name="{field}"', response.text)
+
+        image_response = await self.client.get(
+            "/static/images/graha-sabha-pramana.png"
+        )
+        self.assertEqual(image_response.status_code, 200)
+        self.assertTrue(image_response.headers["content-type"].startswith("image/png"))
+        logo_response = await self.client.get("/static/images/anterindong-logo.png")
+        self.assertEqual(logo_response.status_code, 200)
+        self.assertTrue(logo_response.headers["content-type"].startswith("image/png"))
 
     async def test_login_reports_missing_backend_configuration(self):
         with patch(
@@ -278,6 +318,9 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(response.status_code, 200)
+        self.assertIn('class="customer-app-page"', response.text)
+        self.assertIn('class="customer-shell"', response.text)
+        self.assertIn('class="customer-sidebar"', response.text)
         self.assertIn("Chat #17", response.text)
         self.assertIn("Saya sudah sampai.", response.text)
         self.assertIn("Baik, saya menuju lokasi.", response.text)
@@ -605,10 +648,16 @@ class ApplicationTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Selamat datang, Test User!", response.text)
+        self.assertIn('class="customer-app-page customer-dashboard-page"', response.text)
         self.assertIn('<p class="stat-value">0</p>', response.text)
+        self.assertIn('class="customer-sidebar"', response.text)
+        self.assertIn('href="/customer/antar-jemput"', response.text)
+        self.assertIn('href="/customer/jastip/"', response.text)
+        self.assertIn('href="/customer/orders"', response.text)
+        self.assertIn('href="/chat/"', response.text)
+        self.assertIn('class="customer-order-table"', response.text)
         self.assertIn("Antar-Jemput", response.text)
         self.assertIn("Jasa Titip", response.text)
-        self.assertIn('href="/customer/jastip/"', response.text)
         self.assertIn("Pilih Jasa Titip", response.text)
         self.assertIn("COMPLETED", response.text)
         self.assertIn('href="/chat/102"', response.text)
