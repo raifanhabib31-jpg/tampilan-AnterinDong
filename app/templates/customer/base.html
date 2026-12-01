@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block body_class %}customer-app-page{% block customer_page_class %}{% endblock %}{% endblock %}
-{% block stylesheet_version %}?v=customer-dashboard-9{% endblock %}
+{% block stylesheet_version %}?v=customer-dashboard-10{% endblock %}
 {% block nav %}{% endblock %}
 {% block footer %}{% endblock %}
 
@@ -12,7 +12,10 @@
     <div class="customer-workspace">
       <header class="customer-topbar">
         <div>
-          <p class="customer-eyebrow">{% block page_eyebrow %}Area Customer{% endblock %}</p>
+          <p class="customer-eyebrow">
+            <img class="customer-mobile-brand-logo" src="/static/images/anterindong-logo.png" alt="">
+            {% block page_eyebrow %}Area Customer{% endblock %}
+          </p>
           <h1>{% block page_heading %}AnterinDong{% endblock %}</h1>
           <p>{% block page_description %}Layanan untuk civitas akademika UGM.{% endblock %}</p>
         </div>

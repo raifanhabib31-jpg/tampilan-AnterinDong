@@ -5,6 +5,15 @@
 {% block page_eyebrow %}Area Customer{% endblock %}
 {% block page_heading %}Selamat datang, {{ customer_name or user.name or "Customer" }}!{% endblock %}
 {% block page_description %}Pesan perjalanan atau jasa titip di sekitar kampus UGM.{% endblock %}
+{% block topbar_actions %}
+  {% if history_url %}
+    <a class="customer-topbar-action" href="{{ history_url }}">Lihat pesanan</a>
+  {% endif %}
+  <form class="customer-mobile-logout" method="post"
+        action="{{ request.app.url_path_for('logout') }}">
+    <button class="customer-mobile-logout-button" type="submit">Keluar</button>
+  </form>
+{% endblock %}
 
 {% block customer_content %}
   {% if is_sample_preview %}
@@ -15,49 +24,60 @@
     </aside>
   {% endif %}
 
-  <section class="customer-dashboard-section" aria-labelledby="customer-summary-heading">
-    <div class="customer-section-heading">
-      <div>
-        <p class="customer-eyebrow">Ringkasan</p>
-        <h2 id="customer-summary-heading">Layanan untuk Anda</h2>
-      </div>
-      <span class="customer-section-note">Pilih kebutuhan Anda</span>
+  <div class="customer-mobile-map" role="img" aria-label="Ilustrasi area layanan di sekitar kampus UGM">
+    <div class="customer-mobile-map-label">
+      <span>AREA LAYANAN</span>
+      <strong>Kawasan Kampus UGM</strong>
     </div>
+    <span class="customer-mobile-map-pin" aria-hidden="true"><span></span></span>
+    <div class="customer-mobile-map-caption">Antar-jemput &amp; jasa titip</div>
+  </div>
 
-    <div class="customer-summary-grid">
-      {% include "customer/_active_driver_count.html" %}
+  <section class="customer-dashboard-section customer-summary-section" aria-labelledby="customer-summary-heading">
+    <div class="customer-mobile-services-sheet">
+      <div class="customer-section-heading">
+        <div>
+          <p class="customer-eyebrow">Ringkasan</p>
+          <h2 id="customer-summary-heading">Layanan untuk Anda</h2>
+        </div>
+        <span class="customer-section-note">Pilih kebutuhan Anda</span>
+      </div>
 
-      {% for service in services %}
-        <article class="customer-quick-card">
-          <span class="customer-quick-icon" aria-hidden="true">
-            {% if loop.index == 1 %}AJ{% else %}JT{% endif %}
-          </span>
-          <p class="customer-card-kicker">Layanan</p>
-          <h3>{{ service.name }}</h3>
-          <p class="customer-card-description">{{ service.description }}</p>
-          {% if service.url %}
-            <a class="customer-card-link" href="{{ service.url }}">
-              Pilih {{ service.name }} <span aria-hidden="true">→</span>
-            </a>
-          {% else %}
-            <span class="customer-card-unavailable">Segera tersedia</span>
-          {% endif %}
-        </article>
-      {% endfor %}
+      <div class="customer-summary-grid">
+        {% include "customer/_active_driver_count.html" %}
 
-      {% if history_url %}
-        <a class="customer-quick-card customer-history-card" href="{{ history_url }}">
-          <span class="customer-quick-icon customer-quick-icon-gold" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M5 4h14v17H5zM8 8h8m-8 4h8m-8 4h5"/></svg>
-          </span>
-          <p class="customer-card-kicker">Aktivitas Anda</p>
-          <h3>Riwayat Pesanan</h3>
-          <p class="customer-card-description">Lihat status dan detail pesanan Anda.</p>
-          <span class="customer-card-link">
-            Buka riwayat <span aria-hidden="true">→</span>
-          </span>
-        </a>
-      {% endif %}
+        {% for service in services %}
+          <article class="customer-quick-card">
+            <span class="customer-quick-icon" aria-hidden="true">
+              {% if loop.index == 1 %}AJ{% else %}JT{% endif %}
+            </span>
+            <p class="customer-card-kicker">Layanan</p>
+            <h3>{{ service.name }}</h3>
+            <p class="customer-card-description">{{ service.description }}</p>
+            {% if service.url %}
+              <a class="customer-card-link" href="{{ service.url }}">
+                Pilih {{ service.name }} <span aria-hidden="true">→</span>
+              </a>
+            {% else %}
+              <span class="customer-card-unavailable">Segera tersedia</span>
+            {% endif %}
+          </article>
+        {% endfor %}
+
+        {% if history_url %}
+          <a class="customer-quick-card customer-history-card" href="{{ history_url }}">
+            <span class="customer-quick-icon customer-quick-icon-gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14v17H5zM8 8h8m-8 4h8m-8 4h5"/></svg>
+            </span>
+            <p class="customer-card-kicker">Aktivitas Anda</p>
+            <h3>Riwayat Pesanan</h3>
+            <p class="customer-card-description">Lihat status dan detail pesanan Anda.</p>
+            <span class="customer-card-link">
+              Buka riwayat <span aria-hidden="true">→</span>
+            </span>
+          </a>
+        {% endif %}
+      </div>
     </div>
   </section>
 
